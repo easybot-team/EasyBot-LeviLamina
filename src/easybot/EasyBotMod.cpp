@@ -274,10 +274,21 @@ std::string EasyBotMod::runCommandCapture(std::string const& command) {
 
     std::string text;
     for (auto const& message : output.mMessages) {
+        std::string line;
+        try {
+            line = message.getUserMessage();
+        } catch (...) {
+        }
+        if (line.empty()) {
+            line = message.mMessageId;
+        }
+        if (line.empty()) {
+            continue;
+        }
         if (!text.empty()) {
             text += '\n';
         }
-        text += message.mMessageId;
+        text += line;
     }
     return text.empty() ? "命令已执行" : text;
 }
