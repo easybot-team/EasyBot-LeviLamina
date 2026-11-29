@@ -14,7 +14,9 @@ option("levilamina_version")
     set_description("LeviLamina version to build against (must match your server)")
 option_end()
 
-add_requires("levilamina " .. get_config("levilamina_version"), {configs = {target_type = get_config("target_type")}})
+local levilaminaVersion = get_config("levilamina_version") or "26.20.3"
+
+add_requires("levilamina " .. levilaminaVersion, {configs = {target_type = get_config("target_type")}})
 add_requires("levibuildscript")
 
 if not has_config("vs_runtime") then
