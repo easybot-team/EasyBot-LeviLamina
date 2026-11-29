@@ -30,7 +30,7 @@ void EasyBotMod::registerEvents() {
         auto& mod = EasyBotMod::getInstance();
         if (!mod.config().service.ignore_error && !mod.bridge().ready()) {
             try {
-                event.self().Player::disconnect(utils::colorize(mod.config().message.offline_kick));
+                static_cast<Player&>(event.self()).disconnect(utils::colorize(mod.config().message.offline_kick));
             } catch (...) {
             }
             event.cancel();
