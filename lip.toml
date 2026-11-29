@@ -13,7 +13,7 @@ side = "server"
 platform = "win-x64"
 
 [variants."".deps]
-"github.com/LiteLDev/LeviLamina" = "26.60.*"
+"github.com/LiteLDev/LeviLamina" = "26.20.*"
 
 [[variants."".assets]]
 type = "zip"

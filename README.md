@@ -49,6 +49,13 @@
 
 需要 Windows + Visual Studio C++ 工作负载 + LLVM（`clang-cl`）+ [xmake](https://xmake.io/)。
 
+默认按 LeviLamina `26.20.3` 编译（对应 BDS 1.26.20.5 / LeviLamina 26.20.x）；如果你的服务端是 26.60.x，请重新指定版本：
+
+```powershell
+xmake f -y -p windows -a x64 -m release --target_type=server --levilamina_version=26.60.*
+xmake
+```
+
 ```powershell
 xmake f -y -p windows -a x64 -m release
 xmake
@@ -61,7 +68,7 @@ xmake
 
 ## 安装
 
-1. 服务器安装并启动 [LeviLamina](https://levimc.org/zh-Hans/LeviLamina/install/)（本项目按 `26.60.*` 编译）。
+1. 服务器安装并启动 [LeviLamina](https://levimc.org/zh-Hans/LeviLamina/install/)（本项目默认按 `26.20.3` 编译，其它版本需用 `--levilamina_version` 重新构建）。
 2. 将整个 `bin/EasyBot-LeviLamina/` 目录放入服务器的 `plugins/`（或 `mods/`）下，例如 `plugins/EasyBot-LeviLamina/EasyBot-LeviLamina.dll`。
 3. 启动服务器，编辑 `plugins/EasyBot-LeviLamina/config/config.json`，填写 `service.token`。
 4. 重启服务器。
