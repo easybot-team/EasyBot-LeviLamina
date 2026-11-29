@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <random>
+#include <utility>
 
 namespace easybot::utils {
 
@@ -27,12 +28,8 @@ std::string replaceAll(std::string text, std::string_view from, std::string_view
 }
 
 std::string colorize(std::string text) {
-    for (char& c : text) {
-        if (c == '&') {
-            c = '§';
-        }
-    }
-    return text;
+    // Bedrock text uses UTF-8, so the section sign is two bytes.
+    return replaceAll(std::move(text), "&", "\xC2\xA7");
 }
 
 std::string randomBytes(std::size_t size) {
