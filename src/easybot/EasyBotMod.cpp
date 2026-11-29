@@ -116,11 +116,6 @@ bool EasyBotMod::enable() {
     auto& logger = getSelf().getLogger();
     logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
 
-    if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
-        logger.error("service.url 或 service.token 为空,请编辑 {}", mConfigPath.string());
-        return false;
-    }
-
     mBridge.setLog([this](int level, std::string const& message) {
         auto& log = getSelf().getLogger();
         switch (level) {
@@ -144,6 +139,13 @@ bool EasyBotMod::enable() {
     registerEvents();
     registerCommands();
     mBridge.clearShutdown();
+
+    if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
+        logger.warn("service.url 或 service.token 为空,暂不连接 EasyBot");
+        logger.warn("请编辑配置文件后执行 /easybot reload: {}", mConfigPath.string());
+        return true;
+    }
+
     mBridge.start(mConfig.service.url, mConfig.service.token);
 
     logger.info("已启动,服务地址: {}", mConfig.service.url);
@@ -165,9 +167,10 @@ void EasyBotMod::reloadConfig() {
     std::string token = mConfig.service.token;
     std::thread([url, token] {
         auto& mod = EasyBotMod::getInstance();
-        if (token.empty()) {
+        if (token.empty() || url.empty()) {
             mod.bridge().stop();
-            mod.getSelf().getLogger().error("service.token 为空,连接已停止");
+            mod.getSelf().getLogger().error("service.url 或 service.token 为空,连接已停止");
+            mod.getSelf().getLogger().error("请编辑配置文件后再次执行 /easybot reload: {}", mod.configPath().string());
             return;
         }
         mod.bridge().restart(url, token);

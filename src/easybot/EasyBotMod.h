@@ -50,6 +50,10 @@ public:
 
     [[nodiscard]] Config const& config() const { return mConfig; }
     [[nodiscard]] Bridge&       bridge() { return mBridge; }
+    [[nodiscard]] std::filesystem::path const& configPath() const { return mConfigPath; }
+    [[nodiscard]] bool configured() const {
+        return !mConfig.service.url.empty() && !mConfig.service.token.empty();
+    }
 
     void reloadConfig();
 

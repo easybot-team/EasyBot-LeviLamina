@@ -28,6 +28,9 @@ void EasyBotMod::registerEvents() {
 
     bus.emplaceListener<ll::event::player::PlayerConnectEvent>([](ll::event::player::PlayerConnectEvent& event) {
         auto& mod = EasyBotMod::getInstance();
+        if (!mod.configured()) {
+            return;
+        }
         if (!mod.config().service.ignore_error && !mod.bridge().ready()) {
             try {
                 static_cast<Player&>(event.self()).disconnect(utils::colorize(mod.config().message.offline_kick));
@@ -39,6 +42,9 @@ void EasyBotMod::registerEvents() {
 
     bus.emplaceListener<ll::event::player::PlayerJoinEvent>([](ll::event::player::PlayerJoinEvent& event) {
         auto& mod    = EasyBotMod::getInstance();
+        if (!mod.configured()) {
+            return;
+        }
         if (mod.isFakePlayer(event.self())) {
             return;
         }
