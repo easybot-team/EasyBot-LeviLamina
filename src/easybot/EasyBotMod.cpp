@@ -1,6 +1,7 @@
 #include "easybot/EasyBotMod.h"
 
 #include "easybot/Json.h"
+#include "easybot/UpdateChecker.h"
 #include "easybot/Utils.h"
 #include "easybot/Version.h"
 
@@ -113,8 +114,7 @@ void EasyBotMod::loadConfigFile() {
 }
 
 bool EasyBotMod::enable() {
-    auto& logger = getSelf().getLogger();
-    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
+    auto& logger = getSelf().getLogger();    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
 
     mBridge.setLog([this](int level, std::string const& message) {
         auto& log = getSelf().getLogger();
@@ -139,6 +139,9 @@ bool EasyBotMod::enable() {
     registerEvents();
     registerCommands();
     mBridge.clearShutdown();
+    loadVanillaLang();
+    checkUpdate();
+    mBStats.start(getSelf().getConfigDir());
 
     if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
         logger.warn("service.url 或 service.token 为空,暂不连接 EasyBot");
@@ -153,15 +156,55 @@ bool EasyBotMod::enable() {
 }
 
 bool EasyBotMod::disable() {
+    mBStats.stop();
     mBridge.shutdown();
     getSelf().getLogger().info("EasyBot 已停止");
     return true;
+}
+
+void EasyBotMod::loadVanillaLang() {
+    std::filesystem::path root = getSelf().getModDir().parent_path().parent_path();
+    std::thread([this, root] {
+        try {
+            mLang.load(root);
+        } catch (...) {
+        }
+        auto& log = getSelf().getLogger();
+        if (mLang.loaded()) {
+            log.info("已加载 BDS 原版语言文件,死亡消息将翻译为本地语言");
+        } else {
+            log.warn("未找到 BDS 原版语言文件(resource_packs/*/texts/*.lang),死亡消息使用兜底文案");
+        }
+    }).detach();
+}
+
+void EasyBotMod::checkUpdate() {
+    if (!mConfig.service.update_notify) {
+        return;
+    }
+    std::thread([] {
+        auto  info = UpdateChecker::check(EASYBOT_REPO, EASYBOT_VERSION);
+        auto& log  = EasyBotMod::getInstance().getSelf().getLogger();
+        if (!info.checked) {
+            log.debug("更新检测失败,无法访问 GitHub API");
+            return;
+        }
+        if (info.latest.empty()) {
+            return;
+        }
+        if (info.hasUpdate) {
+            log.warn("发现新版本 {} (当前 {}),下载: {}", info.latest, EASYBOT_VERSION, info.url);
+        } else {
+            log.info("当前已是最新版本 {}", EASYBOT_VERSION);
+        }
+    }).detach();
 }
 
 void EasyBotMod::reloadConfig() {
     loadConfigFile();
     mBridge.setDebug(mConfig.debug);
     mBridge.setServerDescription("Bedrock Dedicated Server");
+    loadVanillaLang();
 
     std::string url   = mConfig.service.url;
     std::string token = mConfig.service.token;

@@ -25,7 +25,7 @@ end
 
 target("EasyBot-LeviLamina")
     add_rules("@levibuildscript/linkrule")
-    add_rules("@levibuildscript/modpacker", {modVersion = "1.0.0"})
+    add_rules("@levibuildscript/modpacker", {modVersion = "1.1.0"})
     if is_plat("windows") then
         add_defines("NOMINMAX", "UNICODE", "_HAS_CXX23=1")
         set_exceptions("none")
@@ -44,7 +44,7 @@ target("EasyBot-LeviLamina")
             {tools = {"clang_cl"}}
         )
         set_toolchains("clang-cl")
-        add_syslinks("ws2_32")
+        add_syslinks("ws2_32", "winhttp")
     end
     add_packages("levilamina")
     set_kind("shared")
