@@ -37,7 +37,6 @@ struct MessageConfig {
     std::string cross_bind     = "§f[§a!§f] §a#origin §f玩家请求绑定 §a#platform§f,请在群发送 确认绑定 #code";
     std::string not_ready      = "§f[§c!§f] §cEasyBot 尚未连接,请稍后再试";
     std::string offline_kick   = "§c服务器与 EasyBot 通信异常,请稍后重试";
-    std::string no_money       = "§f[§c!§f] §c余额不足,发送失败";
 };
 
 struct OnAtConfig {
@@ -87,7 +86,7 @@ struct ChatFilterConfig {
 };
 
 struct Config {
-    int              version = 3;
+    int              version = 2;
     ServiceConfig    service;
     CommandConfig    command;
     ChatFilterConfig chat_filter;
