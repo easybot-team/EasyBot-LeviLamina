@@ -5,6 +5,7 @@
 #include "easybot/Version.h"
 
 #include "ll/api/service/Bedrock.h"
+#include "ll/api/thread/ServerThreadExecutor.h"
 #include "ll/api/utils/SystemUtils.h"
 
 #include "mc/common/BuildInfo.h"
@@ -13,6 +14,8 @@
 
 #include <chrono>
 #include <fstream>
+#include <future>
+#include <memory>
 #include <thread>
 
 #include <nlohmann/json.hpp>
@@ -43,6 +46,32 @@ void writeConfig(std::filesystem::path const& path, nlohmann::json const& json) 
     if (stream) {
         stream << json.dump(2);
     }
+}
+
+// 在线人数需要在服务器线程读取
+int playerCount() {
+    try {
+        auto promise = std::make_shared<std::promise<int>>();
+        auto future  = promise->get_future();
+        ll::thread::ServerThreadExecutor::getDefault().execute([promise] {
+            int count = 0;
+            try {
+                if (auto level = ll::service::getLevel()) {
+                    count = level->getActivePlayerCount();
+                }
+            } catch (...) {
+            }
+            try {
+                promise->set_value(count);
+            } catch (...) {
+            }
+        });
+        if (future.wait_for(std::chrono::seconds(3)) == std::future_status::ready) {
+            return future.get();
+        }
+    } catch (...) {
+    }
+    return 0;
 }
 
 } // namespace
@@ -106,10 +135,7 @@ void BStats::run(std::string serverUuid) {
 
 void BStats::submit(std::string const& serverUuid) {
     try {
-        int players = 0;
-        if (auto level = ll::service::getLevel()) {
-            players = level->getActivePlayerCount();
-        }
+        int players = playerCount();
 
         std::string osVersion;
         try {
