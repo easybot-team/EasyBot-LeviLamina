@@ -141,6 +141,7 @@ bool EasyBotMod::enable() {
     mBridge.clearShutdown();
     loadVanillaLang();
     checkUpdate();
+    mBStats.start(getSelf().getConfigDir());
 
     if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
         logger.warn("service.url 或 service.token 为空,暂不连接 EasyBot");
@@ -155,6 +156,7 @@ bool EasyBotMod::enable() {
 }
 
 bool EasyBotMod::disable() {
+    mBStats.stop();
     mBridge.shutdown();
     getSelf().getLogger().info("EasyBot 已停止");
     return true;

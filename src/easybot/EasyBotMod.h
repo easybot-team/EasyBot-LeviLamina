@@ -11,6 +11,7 @@
 
 #include "mc/server/commands/CommandRawText.h"
 
+#include "easybot/BStats.h"
 #include "easybot/Bridge.h"
 #include "easybot/Config.h"
 #include "easybot/Lang.h"
@@ -95,6 +96,7 @@ private:
     ll::mod::NativeMod&          mSelf;
     Config                       mConfig;
     Bridge                       mBridge;
+    BStats                       mBStats;
     VanillaLang                  mLang;
     std::filesystem::path        mConfigPath;
     Cooldown                     mJoinCooldown;
