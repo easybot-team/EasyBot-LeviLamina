@@ -6,6 +6,7 @@
 #include <ws2tcpip.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <utility>
@@ -13,6 +14,16 @@
 namespace easybot {
 
 namespace {
+
+constexpr char kWebSocketGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+constexpr std::size_t kMaxMessageBytes = 8 * 1024 * 1024;
+
+std::int64_t nowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch()
+    )
+        .count();
+}
 
 bool ensureWinsock() {
     static bool ok = [] {
@@ -171,6 +182,7 @@ bool WsClient::connect(std::string const& url, std::string& error) {
     setsockopt(socketHandle, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<char const*>(&timeout), sizeof(timeout));
 
     mOpen = true;
+    mLastActive = nowMs();
     try {
         mThread = std::thread(&WsClient::readLoop, this);
     } catch (...) {
@@ -211,6 +223,26 @@ bool WsClient::handshake(std::string const& key) {
     if (headerEnd == std::string::npos || response.find(" 101 ") == std::string::npos) {
         return false;
     }
+
+    std::string expected = utils::base64Encode(utils::sha1Raw(key + kWebSocketGuid));
+    std::string headers  = utils::toLowerAscii(response.substr(0, headerEnd));
+    auto        acceptAt = headers.find("sec-websocket-accept:");
+    if (acceptAt == std::string::npos) {
+        return false;
+    }
+    auto        valueBegin = acceptAt + std::string("sec-websocket-accept:").size();
+    auto        valueEnd   = headers.find("\r\n", valueBegin);
+    std::string accept     = headers.substr(valueBegin, valueEnd == std::string::npos ? std::string::npos : valueEnd - valueBegin);
+    while (!accept.empty() && (accept.front() == ' ' || accept.front() == '\t')) {
+        accept.erase(accept.begin());
+    }
+    while (!accept.empty() && (accept.back() == ' ' || accept.back() == '\t')) {
+        accept.pop_back();
+    }
+    if (utils::toLowerAscii(accept) != utils::toLowerAscii(expected)) {
+        return false;
+    }
+
     mPending = response.substr(headerEnd + 4);
     return true;
 }
@@ -268,6 +300,8 @@ bool WsClient::sendFrame(unsigned char opcode, std::string const& payload) {
 
 bool WsClient::send(std::string const& text) { return sendFrame(0x1, text); }
 
+void WsClient::ping() { sendFrame(0x9, std::string()); }
+
 bool WsClient::processBuffer(std::string& buffer, std::string& fragment) {
     while (true) {
         if (buffer.size() < 2) {
@@ -301,6 +335,9 @@ bool WsClient::processBuffer(std::string& buffer, std::string& fragment) {
         std::size_t maskPosition = position;
         if (masked) {
             position += 4;
+        }
+        if (length > kMaxMessageBytes || fragment.size() + static_cast<std::size_t>(length) > kMaxMessageBytes) {
+            return false;
         }
         if (buffer.size() < position + static_cast<std::size_t>(length)) {
             return true;
@@ -353,6 +390,7 @@ void WsClient::readLoop() {
 
         int received = ::recv(static_cast<SOCKET>(mSocket), temp, static_cast<int>(sizeof(temp)), 0);
         if (received > 0) {
+            mLastActive = nowMs();
             buffer.append(temp, received);
         } else if (received == 0) {
             break;

@@ -285,6 +285,7 @@ std::string EasyBotMod::runCommandCapture(std::string const& command) {
         if (line.empty()) {
             continue;
         }
+        line = utils::stripColorCodes(line);
         if (!text.empty()) {
             text += '\n';
         }
@@ -446,13 +447,31 @@ void EasyBotMod::notifyAt(std::string const& playerName) {
     std::string selector = "@a[name=\"" + utils::escapeSelector(playerName) + "\"]";
 
     if (at.play_sound) {
-        std::string sound = "random.anvil_land";
+        std::string sound = "block.anvil.land";
+        std::string volume = "0.5";
+        std::string pitch  = "2";
         if (at.sound == 1) {
-            sound = "random.orb";
+            sound  = "block.note_block.cow_bell";
+            volume = "1";
+            pitch  = "1";
         } else if (at.sound == 2) {
-            sound = "block.amethyst_block.chime";
+            sound  = "block.amethyst_block.resonate";
+            volume = "10";
+            pitch  = "1";
         }
-        runConsoleCommand("playsound " + sound + " " + selector);
+        std::string command = "execute as " + selector + " at @s run playsound " + sound + " @s ~ ~ ~ " + volume
+                            + " " + pitch;
+        std::thread([command] {
+            for (int i = 0; i < 3; ++i) {
+                try {
+                    ll::thread::ServerThreadExecutor::getDefault().execute(
+                        [command] { EasyBotMod::getInstance().runConsoleCommand(command); }
+                    );
+                } catch (...) {
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            }
+        }).detach();
     }
 
     if (!at.title.empty()) {

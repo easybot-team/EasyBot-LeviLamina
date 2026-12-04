@@ -21,9 +21,11 @@ public:
 
     bool connect(std::string const& url, std::string& error);
     void close();
+    void ping();
 
-    [[nodiscard]] bool isOpen() const { return mOpen; }
-    bool               send(std::string const& text);
+    [[nodiscard]] bool         isOpen() const { return mOpen; }
+    [[nodiscard]] std::int64_t lastActiveMs() const { return mLastActive.load(); }
+    bool                       send(std::string const& text);
 
 private:
     static constexpr std::uintptr_t invalidSocket() { return ~std::uintptr_t(0); }
@@ -39,6 +41,7 @@ private:
     std::thread                      mThread;
     std::atomic<bool>                mOpen{false};
     std::atomic<bool>                mStop{false};
+    std::atomic<std::int64_t>        mLastActive{0};
     std::mutex                       mSendMutex;
     std::mutex                       mCloseMutex;
     std::function<void(std::string)> mHandler;

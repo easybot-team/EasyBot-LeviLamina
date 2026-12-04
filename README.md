@@ -168,12 +168,20 @@ xmake
 
 ## 说明与限制
 
-- 仅支持 `ws://`。`wss://` 需要 TLS，未内置实现。
+- 仅支持 `ws://`。`wss://` 需要内置 TLS，尚未实现（Bukkit 版由 Java-WebSocket 库提供）。
 - 登录校验在玩家进入后异步完成（最长等待 5 秒），与 bukkit 的 `AsyncPlayerPreLoginEvent` 语义等价。
 - 基岩版命令参数按空格分词，`/esay` 使用 RawText，可携带空格（无需引号）。
 - 死亡消息若被 BDS 返回为翻译键（如 `death.*`），会回退为「玩家 死了」；不下载官方语言文件做完整 i18n。
-- `RUN_COMMAND` 的原版命令输出受 BDS 限制，可能返回翻译键而非最终文本。
+  
+  > 说明：Bukkit 版有 `i18n` + `VanillaLanguageFileFetcher` 会下载官方语言文件翻译这些消息，本模组尚未对齐（见 [issue #1](https://github.com/easybot-team/EasyBot-LeviLamina/issues/1)）。
+
+- `RUN_COMMAND` 的原版命令输出已改用 BDS 的 `getUserMessage()` 翻译，并去掉了 `§` 样式码，与 Bukkit 版的纯文本输出一致。
+- 与 Bukkit 版配置的差异：
+  - `adapter.native_rcon`：基岩版没有 Bukkit RCON 接口，不需要（命令直接走 `CommandRegistrar`）。
+  - `geyser.ignore_prefix`：BDS 玩家本身就是基岩版，不存在 Floodgate 前缀，不需要。
+  - `service.update_notify`：配置项保留但尚未实现（暂无更新推送逻辑）。
 - 项目实现 EasyBot Bridge 协议：`op` = 0 Hello / 1 Identify / 2 HeartBeat / 3 IdentifySuccess / 4 Packet / 5 CallBack。
+- 连接保活：应用层心跳 + WebSocket ping，60 秒无任何数据会自动断开重连。
 - 与 EasyBot 主程序交互的接口参考：<https://github.com/easybot-team/easybot-bridge>
 
 ## 目录结构

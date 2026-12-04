@@ -15,6 +15,13 @@ namespace easybot {
 
 namespace {
 
+std::int64_t nowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch()
+    )
+        .count();
+}
+
 nlohmann::json rawPlayer(PlayerInfo const& info) {
     nlohmann::json player = nlohmann::json::object();
     player["ip"]              = info.ip;
@@ -226,13 +233,31 @@ void Bridge::heartbeatLoop() {
 }
 
 void Bridge::heartbeatLoopImpl() {
-    int elapsed = 0;
+    int elapsed   = 0;
+    int pingTicks = 0;
     while (mRunning) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
         if (!mRunning) {
             break;
         }
         ++elapsed;
+        ++pingTicks;
+
+        if (mReady) {
+            auto idle = std::chrono::duration_cast<std::chrono::seconds>(
+                            std::chrono::milliseconds(nowMs() - mWs.lastActiveMs())
+            )
+                            .count();
+            if (idle >= 60) {
+                log(1, "连接超过 " + std::to_string(idle) + " 秒无响应,准备重连");
+                mReady = false;
+                mWs.close();
+            } else if (pingTicks >= 15) {
+                pingTicks = 0;
+                mWs.ping();
+            }
+        }
+
         if (mReady && elapsed >= mInterval.load()) {
             elapsed = 0;
             nlohmann::json beat = nlohmann::json::object();
