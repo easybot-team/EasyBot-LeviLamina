@@ -44,6 +44,10 @@
 | 假人过滤 | 支持 | 跳过 `Player::isSimulated()` 玩家 |
 | 消息同步扣费 | 提示 | 基岩版无经济系统，配置了金额时仅提示 |
 | PlaceholderAPI / RPC / NBT | 不适用 | 返回兼容的失败结果 |
+| 更新检测 | 支持 | GitHub Release 比对版本，可在配置里关闭 |
+| bStats 统计 | 支持 | 匿名上报环境信息，可在 `config/bstats.json` 关闭 |
+
+> 统计信息仅包含：服务器 UUID（本地随机生成）、插件版本、BDS 版本、系统版本、CPU 核心数、在线玩家数，不含玩家名/IP。
 
 ## 构建
 
