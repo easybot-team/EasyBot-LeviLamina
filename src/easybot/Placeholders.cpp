@@ -1,6 +1,7 @@
 #include "easybot/Placeholders.h"
 
 #include "easybot/EasyBotMod.h"
+#include "easybot/MemoryUsage.h"
 #include "easybot/Utils.h"
 #include "easybot/Version.h"
 
@@ -9,8 +10,6 @@
 #include "mc/world/actor/player/Player.h"
 #include "mc/world/level/Level.h"
 #include "mc/world/level/dimension/DimensionType.h"
-
-#include <psapi.h>
 
 #include <cstdio>
 #include <string>
@@ -39,18 +38,6 @@ std::string dimensionName(DimensionType type) {
     default:
         return "unknown";
     }
-}
-
-long long memoryMb() {
-    PROCESS_MEMORY_COUNTERS_EX counters{};
-    if (GetProcessMemoryInfo(
-            GetCurrentProcess(),
-            reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters),
-            sizeof(counters)
-        )) {
-        return static_cast<long long>(counters.WorkingSetSize / (1024 * 1024));
-    }
-    return 0;
 }
 
 std::string resolveOne(std::string const& token, std::string const& playerName) {
@@ -104,7 +91,7 @@ std::string resolveOne(std::string const& token, std::string const& playerName) 
         return formatDouble(mod.msp(), 2);
     }
     if (token == "server_memory") {
-        return formatInt(memoryMb());
+        return formatInt(processMemoryMb());
     }
     if (token == "server_uptime") {
         return formatInt(mod.uptimeSeconds());
