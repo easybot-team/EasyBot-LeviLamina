@@ -1,6 +1,7 @@
 #include "easybot/EasyBotMod.h"
 
 #include "easybot/Json.h"
+#include "easybot/Placeholders.h"
 #include "easybot/Utils.h"
 #include "easybot/Version.h"
 
@@ -10,6 +11,7 @@
 #include "ll/api/event/player/PlayerDieEvent.h"
 #include "ll/api/event/player/PlayerDisconnectEvent.h"
 #include "ll/api/event/player/PlayerJoinEvent.h"
+#include "ll/api/event/world/ServerLevelTickEvent.h"
 #include "ll/api/service/Bedrock.h"
 
 #include "mc/world/actor/ActorDamageSource.h"
@@ -25,6 +27,10 @@ namespace easybot {
 
 void EasyBotMod::registerEvents() {
     auto& bus = ll::event::EventBus::getInstance();
+
+    bus.emplaceListener<ll::event::world::ServerLevelTickEvent>([](ll::event::world::ServerLevelTickEvent&) {
+        EasyBotMod::getInstance().onServerTick();
+    });
 
     bus.emplaceListener<ll::event::player::PlayerConnectEvent>([](ll::event::player::PlayerConnectEvent& event) {
         auto& mod = EasyBotMod::getInstance();
@@ -317,8 +323,8 @@ void EasyBotMod::handlePacket(nlohmann::json const& packet) {
             callback["text"]    = e.what();
         }
     } else if (operation == "PLACEHOLDER_API_QUERY") {
-        callback["success"] = false;
-        callback["text"]    = "基岩版不支持变量查询";
+        callback["success"] = true;
+        callback["text"]    = resolvePlaceholders(jsonStr(packet, "query_text"), jsonStr(packet, "player_name"));
     } else if (operation == "PLAYER_LIST") {
         nlohmann::json list = nlohmann::json::array();
         auto           level = ll::service::getLevel();

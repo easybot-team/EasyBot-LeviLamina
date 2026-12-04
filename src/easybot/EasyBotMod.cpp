@@ -114,7 +114,8 @@ void EasyBotMod::loadConfigFile() {
 }
 
 bool EasyBotMod::enable() {
-    auto& logger = getSelf().getLogger();    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
+    auto& logger = getSelf().getLogger();
+    mStartTime   = std::chrono::steady_clock::now();    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
 
     mBridge.setLog([this](int level, std::string const& message) {
         auto& log = getSelf().getLogger();
@@ -176,6 +177,32 @@ void EasyBotMod::loadVanillaLang() {
             log.warn("未找到 BDS 原版语言文件(resource_packs/*/texts/*.lang),死亡消息使用兜底文案");
         }
     }).detach();
+}
+
+void EasyBotMod::onServerTick() {
+    auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                   std::chrono::steady_clock::now().time_since_epoch()
+    )
+                   .count();
+    auto last = mLastTickMs.exchange(now);
+    if (last <= 0) {
+        return;
+    }
+    double delta = static_cast<double>(now - last);
+    if (delta <= 0 || delta > 5000) {
+        return;
+    }
+    double msp = mMsp.load() * 0.9 + delta * 0.1;
+    mMsp       = msp;
+    double tps = msp >= 50.0 ? 1000.0 / msp : 20.0;
+    if (tps > 20.0) {
+        tps = 20.0;
+    }
+    mTps = tps;
+}
+
+long long EasyBotMod::uptimeSeconds() const {
+    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - mStartTime).count();
 }
 
 void EasyBotMod::checkUpdate() {

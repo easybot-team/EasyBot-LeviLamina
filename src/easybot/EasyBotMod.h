@@ -1,10 +1,12 @@
 #pragma once
 
+#include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <mutex>
 #include <string>
 #include <unordered_set>
-
 #include <nlohmann/json.hpp>
 
 #include "ll/api/mod/NativeMod.h"
@@ -81,6 +83,11 @@ public:
     [[nodiscard]] Cooldown&   quitCooldown() { return mQuitCooldown; }
     [[nodiscard]] Cooldown&   deathCooldown() { return mDeathCooldown; }
 
+    void                         onServerTick();
+    [[nodiscard]] double         tps() const { return mTps; }
+    [[nodiscard]] double         msp() const { return mMsp; }
+    [[nodiscard]] long long      uptimeSeconds() const;
+
     void saveConfigFile();
     void markJoined(std::string const& uuid);
     [[nodiscard]] bool consumeJoined(std::string const& uuid);
@@ -99,6 +106,10 @@ private:
     BStats                       mBStats;
     VanillaLang                  mLang;
     std::filesystem::path        mConfigPath;
+    std::atomic<double>          mTps{20.0};
+    std::atomic<double>          mMsp{50.0};
+    std::atomic<std::int64_t>    mLastTickMs{0};
+    std::chrono::steady_clock::time_point mStartTime;
     Cooldown                     mJoinCooldown;
     Cooldown                     mQuitCooldown;
     Cooldown                     mDeathCooldown;

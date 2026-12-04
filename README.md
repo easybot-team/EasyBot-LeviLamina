@@ -178,6 +178,18 @@ xmake
 
 ## 说明与限制
 
+- **变量（兼容 Java 版 PlaceholderAPI 写法）**：主程序查询 `PLACEHOLDER_API_QUERY` 时支持 `%xxx%` 变量，未识别的变量原样保留。
+
+  | 变量 | 含义 |
+  | --- | --- |
+  | `%player_name%` `%player_uuid%` `%player_xuid%` `%player_ip%` | 玩家基础信息 |
+  | `%player_x%` `%player_y%` `%player_z%` `%player_world%` | 玩家坐标与维度 |
+  | `%server_online%` | 在线人数 |
+  | `%server_tps%` `%server_msp%` | TPS 与每 tick 耗时 |
+  | `%server_memory%` | 进程内存占用（MB） |
+  | `%server_uptime%` | 已运行秒数 |
+  | `%easybot_version%` `%easybot_connected%` | 模组版本 / 连接状态 |
+
 - 仅支持 `ws://`。`wss://` 需要内置 TLS，尚未实现（Bukkit 版由 Java-WebSocket 库提供）。
 - 登录校验在玩家进入后异步完成（最长等待 5 秒），与 bukkit 的 `AsyncPlayerPreLoginEvent` 语义等价。
 - 基岩版命令参数按空格分词，`/esay` 使用 RawText，可携带空格（无需引号）。
