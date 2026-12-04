@@ -63,6 +63,12 @@ xmake
 
 产物：`bin/EasyBot-LeviLamina/EasyBot-LeviLamina.dll` 与 `bin/EasyBot-LeviLamina/manifest.json`。
 
+### 发版
+
+- `main` 分支推送后，若 `lip.toml` 里的 `version` 对应的 `v<version>` 还没有 Release，CI 会自动创建 Release 并上传 zip。
+- 也可以在本地打 tag（`git tag v1.1.0 && git push origin v1.1.0`）触发发布。
+- 发新版本前记得同步修改 `lip.toml` 与 `src/easybot/Version.h` 的版本号。
+
 > 未在 git 仓库中构建时无需打 tag：`xmake.lua` 已通过 modpacker 规则把版本固定为 `1.0.0`。
 > `lip.toml` 中的仓库地址（`id` / `urls`）请替换为你自己的发布仓库。
 
@@ -179,7 +185,7 @@ xmake
 - 与 Bukkit 版配置的差异：
   - `adapter.native_rcon`：基岩版没有 Bukkit RCON 接口，不需要（命令直接走 `CommandRegistrar`）。
   - `geyser.ignore_prefix`：BDS 玩家本身就是基岩版，不存在 Floodgate 前缀，不需要。
-  - `service.update_notify`：配置项保留但尚未实现（暂无更新推送逻辑）。
+  - `service.update_notify`：启动时通过 GitHub API 检测新版本（默认开启），有新版本会在控制台提示下载地址；关闭后不再请求网络。
 - 项目实现 EasyBot Bridge 协议：`op` = 0 Hello / 1 Identify / 2 HeartBeat / 3 IdentifySuccess / 4 Packet / 5 CallBack。
 - 连接保活：应用层心跳 + WebSocket ping，60 秒无任何数据会自动断开重连。
 - 与 EasyBot 主程序交互的接口参考：<https://github.com/easybot-team/easybot-bridge>

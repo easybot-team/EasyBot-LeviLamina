@@ -87,6 +87,7 @@ public:
 private:
     void loadConfigFile();
     void loadVanillaLang();
+    void checkUpdate();
     void registerEvents();
     void registerCommands();
     void registerCommandHandles();

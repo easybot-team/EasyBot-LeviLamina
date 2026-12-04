@@ -1,6 +1,7 @@
 #include "easybot/EasyBotMod.h"
 
 #include "easybot/Json.h"
+#include "easybot/UpdateChecker.h"
 #include "easybot/Utils.h"
 #include "easybot/Version.h"
 
@@ -139,6 +140,7 @@ bool EasyBotMod::enable() {
     registerCommands();
     mBridge.clearShutdown();
     loadVanillaLang();
+    checkUpdate();
 
     if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
         logger.warn("service.url 或 service.token 为空,暂不连接 EasyBot");
@@ -170,6 +172,28 @@ void EasyBotMod::loadVanillaLang() {
             log.info("已加载 BDS 原版语言文件,死亡消息将翻译为本地语言");
         } else {
             log.warn("未找到 BDS 原版语言文件(resource_packs/*/texts/*.lang),死亡消息使用兜底文案");
+        }
+    }).detach();
+}
+
+void EasyBotMod::checkUpdate() {
+    if (!mConfig.service.update_notify) {
+        return;
+    }
+    std::thread([] {
+        auto  info = UpdateChecker::check(EASYBOT_REPO, EASYBOT_VERSION);
+        auto& log  = EasyBotMod::getInstance().getSelf().getLogger();
+        if (!info.checked) {
+            log.debug("更新检测失败,无法访问 GitHub API");
+            return;
+        }
+        if (info.latest.empty()) {
+            return;
+        }
+        if (info.hasUpdate) {
+            log.warn("发现新版本 {} (当前 {}),下载: {}", info.latest, EASYBOT_VERSION, info.url);
+        } else {
+            log.info("当前已是最新版本 {}", EASYBOT_VERSION);
         }
     }).detach();
 }

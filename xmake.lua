@@ -44,7 +44,7 @@ target("EasyBot-LeviLamina")
             {tools = {"clang_cl"}}
         )
         set_toolchains("clang-cl")
-        add_syslinks("ws2_32")
+        add_syslinks("ws2_32", "winhttp")
     end
     add_packages("levilamina")
     set_kind("shared")
