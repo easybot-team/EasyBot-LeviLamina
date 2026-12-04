@@ -73,7 +73,7 @@ xmake
 - 也可以在本地打 tag（`git tag v1.1.0 && git push origin v1.1.0`）触发发布。
 - 发新版本前记得同步修改 `lip.toml` 与 `src/easybot/Version.h` 的版本号。
 
-> 未在 git 仓库中构建时无需打 tag：`xmake.lua` 已通过 modpacker 规则把版本固定为 `1.0.0`。
+> 未在 git 仓库中构建时无需打 tag：`xmake.lua` 已通过 modpacker 规则把版本固定为 `1.1.0`（发版时需与 `lip.toml` 同步修改）。
 > `lip.toml` 中的仓库地址（`id` / `urls`）请替换为你自己的发布仓库。
 
 ## 安装
