@@ -7,6 +7,7 @@
 #include "ll/api/service/Bedrock.h"
 #include "ll/api/utils/SystemUtils.h"
 
+#include "mc/common/BuildInfo.h"
 #include "mc/common/Common.h"
 #include "mc/world/level/Level.h"
 
