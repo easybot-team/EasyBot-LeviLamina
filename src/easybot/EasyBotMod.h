@@ -13,6 +13,7 @@
 
 #include "easybot/Bridge.h"
 #include "easybot/Config.h"
+#include "easybot/Lang.h"
 #include "easybot/Utils.h"
 
 class Player;
@@ -50,6 +51,7 @@ public:
 
     [[nodiscard]] Config const& config() const { return mConfig; }
     [[nodiscard]] Bridge&       bridge() { return mBridge; }
+    [[nodiscard]] VanillaLang&  lang() { return mLang; }
     [[nodiscard]] std::filesystem::path const& configPath() const { return mConfigPath; }
     [[nodiscard]] bool configured() const {
         return !mConfig.service.url.empty() && !mConfig.service.token.empty();
@@ -84,6 +86,7 @@ public:
 
 private:
     void loadConfigFile();
+    void loadVanillaLang();
     void registerEvents();
     void registerCommands();
     void registerCommandHandles();
@@ -91,6 +94,7 @@ private:
     ll::mod::NativeMod&          mSelf;
     Config                       mConfig;
     Bridge                       mBridge;
+    VanillaLang                  mLang;
     std::filesystem::path        mConfigPath;
     Cooldown                     mJoinCooldown;
     Cooldown                     mQuitCooldown;

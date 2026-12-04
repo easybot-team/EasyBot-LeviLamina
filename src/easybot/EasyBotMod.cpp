@@ -113,8 +113,7 @@ void EasyBotMod::loadConfigFile() {
 }
 
 bool EasyBotMod::enable() {
-    auto& logger = getSelf().getLogger();
-    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
+    auto& logger = getSelf().getLogger();    logger.info("EasyBot-LeviLamina v{} 作者: {}", std::string(EASYBOT_VERSION), std::string(EASYBOT_AUTHOR));
 
     mBridge.setLog([this](int level, std::string const& message) {
         auto& log = getSelf().getLogger();
@@ -139,6 +138,7 @@ bool EasyBotMod::enable() {
     registerEvents();
     registerCommands();
     mBridge.clearShutdown();
+    loadVanillaLang();
 
     if (mConfig.service.token.empty() || mConfig.service.url.empty()) {
         logger.warn("service.url 或 service.token 为空,暂不连接 EasyBot");
@@ -158,10 +158,27 @@ bool EasyBotMod::disable() {
     return true;
 }
 
+void EasyBotMod::loadVanillaLang() {
+    std::filesystem::path root = getSelf().getModDir().parent_path().parent_path();
+    std::thread([this, root] {
+        try {
+            mLang.load(root);
+        } catch (...) {
+        }
+        auto& log = getSelf().getLogger();
+        if (mLang.loaded()) {
+            log.info("已加载 BDS 原版语言文件,死亡消息将翻译为本地语言");
+        } else {
+            log.warn("未找到 BDS 原版语言文件(resource_packs/*/texts/*.lang),死亡消息使用兜底文案");
+        }
+    }).detach();
+}
+
 void EasyBotMod::reloadConfig() {
     loadConfigFile();
     mBridge.setDebug(mConfig.debug);
     mBridge.setServerDescription("Bedrock Dedicated Server");
+    loadVanillaLang();
 
     std::string url   = mConfig.service.url;
     std::string token = mConfig.service.token;

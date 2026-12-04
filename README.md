@@ -171,9 +171,9 @@ xmake
 - 仅支持 `ws://`。`wss://` 需要内置 TLS，尚未实现（Bukkit 版由 Java-WebSocket 库提供）。
 - 登录校验在玩家进入后异步完成（最长等待 5 秒），与 bukkit 的 `AsyncPlayerPreLoginEvent` 语义等价。
 - 基岩版命令参数按空格分词，`/esay` 使用 RawText，可携带空格（无需引号）。
-- 死亡消息若被 BDS 返回为翻译键（如 `death.*`），会回退为「玩家 死了」；不下载官方语言文件做完整 i18n。
+- 死亡消息会尝试用 BDS 自带的 `resource_packs/*/texts/zh_CN.lang`（回退 `en_US.lang`）翻译 `death.*` 键；找不到语言文件时回退为「玩家 死了」。
   
-  > 说明：Bukkit 版有 `i18n` + `VanillaLanguageFileFetcher` 会下载官方语言文件翻译这些消息，本模组尚未对齐（见 [issue #1](https://github.com/easybot-team/EasyBot-LeviLamina/issues/1)）。
+  > 说明：Bukkit 版有 `i18n` + `VanillaLanguageFileFetcher` 会自行下载官方语言文件；本模组直接复用 BDS 自带语言文件，不联网下载（见 [issue #1](https://github.com/easybot-team/EasyBot-LeviLamina/issues/1)）。
 
 - `RUN_COMMAND` 的原版命令输出已改用 BDS 的 `getUserMessage()` 翻译，并去掉了 `§` 样式码，与 Bukkit 版的纯文本输出一致。
 - 与 Bukkit 版配置的差异：

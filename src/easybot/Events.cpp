@@ -129,6 +129,12 @@ void EasyBotMod::registerEvents() {
         try {
             auto result = event.source().getDeathMessage(player.getRealName(), &player);
             message     = result.first;
+            if (!message.empty() && message.rfind("death.", 0) == 0) {
+                auto translated = mod.lang().translate(message, result.second);
+                if (!translated.empty()) {
+                    message = utils::stripColorCodes(translated);
+                }
+            }
         } catch (...) {
         }
         if (message.empty() || message.rfind("death.", 0) == 0) {
