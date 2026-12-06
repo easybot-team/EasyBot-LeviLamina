@@ -40,18 +40,60 @@ std::string dimensionName(DimensionType type) {
     }
 }
 
-std::string resolveOne(std::string const& token, std::string const& playerName) {
+// 按 名字 / XUID / UUID 找在线玩家。找不到返回 nullptr。
+Player* findPlayerById(std::string const& id) {
+    if (id.empty()) {
+        return nullptr;
+    }
+    auto level = ll::service::getLevel();
+    if (!level) {
+        return nullptr;
+    }
+    if (auto* byName = level->getPlayer(id)) {
+        return byName;
+    }
+
+    std::string lowerId = utils::toLowerAscii(id);
+    std::string matchedName;
+    level->forEachPlayer([&](Player const& player) {
+        if (player.isSimulated()) {
+            return true;
+        }
+        if (player.getXuid() == id
+            || utils::toLowerAscii(player.getUuid().asString()) == lowerId
+            || utils::toLowerAscii(player.getRealName()) == lowerId) {
+            matchedName = player.getRealName();
+            return false;
+        }
+        return true;
+    });
+    if (matchedName.empty()) {
+        return nullptr;
+    }
+    return level->getPlayer(matchedName);
+}
+
+// token 为小写变量名，arg 为冒号后的目标玩家（可为空）
+std::string resolveOne(std::string const& token, std::string const& arg, std::string const& playerName) {
     auto& mod = EasyBotMod::getInstance();
 
-    Player* player = nullptr;
-    if (auto level = ll::service::getLevel()) {
-        if (!playerName.empty()) {
-            player = level->getPlayer(playerName);
+    Player* player = arg.empty() ? nullptr : findPlayerById(arg);
+    if (!player && arg.empty()) {
+        if (auto level = ll::service::getLevel()) {
+            if (!playerName.empty()) {
+                player = level->getPlayer(playerName);
+            }
         }
     }
 
+    // 带目标玩家但没找到时，玩家类变量明确返回 unknown，避免误用别人的数据
+    bool targeted = !arg.empty();
+
     if (token == "player_name") {
-        return player ? player->getRealName() : playerName;
+        if (player) {
+            return player->getRealName();
+        }
+        return targeted ? "unknown" : playerName;
     }
     if (token == "player_uuid") {
         return player ? player->getUuid().asString() : "unknown";
@@ -125,8 +167,14 @@ std::string resolvePlaceholders(std::string const& text, std::string const& play
         }
 
         result.append(text, index, start - index);
-        std::string token = utils::toLowerAscii(text.substr(start + 1, end - start - 1));
-        std::string value = resolveOne(token, playerName);
+
+        std::string raw = text.substr(start + 1, end - start - 1);
+        auto        colon = raw.find(':');
+        // 变量名小写；冒号后的玩家标识保留原样（名字可能区分大小写）
+        std::string token = utils::toLowerAscii(colon == std::string::npos ? raw : raw.substr(0, colon));
+        std::string arg   = colon == std::string::npos ? std::string() : raw.substr(colon + 1);
+
+        std::string value = resolveOne(token, arg, playerName);
         if (value.empty()) {
             result.append(text, start, end - start + 1);
         } else {
