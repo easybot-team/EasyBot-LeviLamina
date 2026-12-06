@@ -1,3 +1,4 @@
+# wake: register workflow on fork
 on:
   push:
   pull_request:
