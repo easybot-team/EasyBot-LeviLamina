@@ -324,7 +324,12 @@ void EasyBotMod::handlePacket(nlohmann::json const& packet) {
         }
     } else if (operation == "PLACEHOLDER_API_QUERY") {
         callback["success"] = true;
-        callback["text"]    = resolvePlaceholders(jsonStr(packet, "query_text"), jsonStr(packet, "player_name"));
+        // 兼容两种调用：player_name（模板默认）与 player_id（名字/XUID/UUID）
+        std::string ctx = jsonStr(packet, "player_name");
+        if (ctx.empty()) {
+            ctx = jsonStr(packet, "player_id");
+        }
+        callback["text"] = resolvePlaceholders(jsonStr(packet, "query_text"), ctx);
     } else if (operation == "PLAYER_LIST") {
         nlohmann::json list = nlohmann::json::array();
         auto           level = ll::service::getLevel();
